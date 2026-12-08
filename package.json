@@ -6,6 +6,7 @@
   "workspaces": [
     "hub",
     "hooks/claude-code",
+    "hooks/codex",
     "widget"
   ],
   "scripts": {

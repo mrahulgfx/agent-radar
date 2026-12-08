@@ -11,7 +11,7 @@ An open-source desktop widget that shows, live, what each of your AI agents is d
 | Hub (local server) | `hub/` | ✅ done |
 | Claude Code hooks | `hooks/claude-code/` | ✅ done |
 | Widget (Electron) | `widget/` | ✅ done (Windows) |
-| Codex CLI hook | `hooks/codex/` | planned |
+| Codex CLI hooks | `hooks/codex/` | ✅ done |
 | Chrome extension | `extension/` | planned |
 | Desktop watchers (Windows) | `desktop-watchers/` | planned |
 
@@ -84,6 +84,34 @@ The installer merges into your existing hooks and never changes entries it didn'
 | `StopFailure` (rate limit, API error) | 🔴 error |
 
 Each Claude Code session gets its own card (`claude-code:<session_id>`). The hook never prints anything, always exits 0, and gives up after 1 second, so it can't slow down or break Claude Code when the hub isn't running. To point it at another hub, set `AGENT_RADAR_URL`.
+
+## Codex CLI
+
+Codex supports two integrations. Use hooks if you can: they report the full lifecycle.
+
+**Hooks (recommended):**
+
+```sh
+npm run install-hooks -w hooks/codex      # adds hooks to ~/.codex/hooks.json (respects CODEX_HOME)
+npm run uninstall-hooks -w hooks/codex
+```
+
+Codex treats new user hooks as untrusted, so **open Codex once and run `/hooks` to trust them**. The installer behaves like the Claude Code one: it merges into existing hooks, saves a backup, and is safe to run again.
+
+| Codex hook | Card |
+|---|---|
+| `UserPromptSubmit` | 🟢 working, with your prompt as the title |
+| `PreToolUse` | 🟢 working, e.g. `shell: cargo test` |
+| `PermissionRequest` | 🟡 waiting, e.g. `Approve shell: npm run migrate` |
+| `Stop` / `Interrupt` | ⚪ done |
+
+**Legacy `notify`:** this only fires when a turn completes, so cards go straight to done. If `~/.codex/config.toml` has no `notify` line yet, add one near the top, above any `[section]`:
+
+```toml
+notify = ["node", "D:/path/to/AgentRadar/hooks/codex/radar-codex.mjs"]
+```
+
+The same script handles both: hook payloads arrive on stdin, notify payloads as the last argument.
 
 ## Hub API
 
