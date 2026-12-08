@@ -10,7 +10,7 @@
   /* 60 - neutral glass base, built as Liquid Glass layers:
      tint (clear, lets the blurred world through) + sheen (light pooling at the top) +
      rim (specular edge, bright where light hits, fading round the sides) + depth (inner glow and bevel). */
-  --glass-bg: oklch(1 0 0 / 0.44); /* light glass needs a touch more milk than dark to keep muted text legible */
+  --glass-bg: oklch(0.985 0.003 270 / 0.8); /* opaque enough that dark text holds up over a black wallpaper */
   --glass-bg-solid: oklch(0.97 0.003 270 / 0.94); /* when nothing real is behind the panel (extension popup) */
   --glass-sheen: radial-gradient(130% 70% at 18% -8%, oklch(1 0 0 / 0.42) 0%, oklch(1 0 0 / 0) 62%);
   --glass-rim: linear-gradient(145deg,
@@ -86,7 +86,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --glass-bg: oklch(0.16 0.01 270 / 0.28);
+    /* opaque enough that light text holds up over a white wallpaper (WCAG AA on #fff behind) */
+    --glass-bg: oklch(0.2 0.012 270 / 0.84);
     --glass-bg-solid: oklch(0.21 0.008 270 / 0.96);
     --glass-sheen: radial-gradient(130% 70% at 18% -8%, oklch(1 0 0 / 0.12) 0%, oklch(1 0 0 / 0) 62%);
     --glass-rim: linear-gradient(145deg,
