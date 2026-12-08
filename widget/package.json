@@ -1,0 +1,14 @@
+{
+  "name": "@agent-radar/widget",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

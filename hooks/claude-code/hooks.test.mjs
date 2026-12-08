@@ -32,6 +32,10 @@ describe("mapEvent", () => {
     expect(mapEvent({ ...common, hook_event_name: "Stop" }).status).toBe("done");
     expect(mapEvent({ ...common, hook_event_name: "StopFailure", error_type: "rate_limit" })).toMatchObject({ status: "error", detail: "rate_limit" });
   });
+  it("includes the Claude Code pid only when known", () => {
+    expect(mapEvent({ ...common, hook_event_name: "Stop" }, 4242).pid).toBe(4242);
+    expect("pid" in mapEvent({ ...common, hook_event_name: "Stop" })).toBe(false);
+  });
   it("ignores unknown events and junk", () => {
     expect(mapEvent({ ...common, hook_event_name: "SessionStart" })).toBeNull();
     expect(mapEvent({ hook_event_name: "Stop" })).toBeNull();

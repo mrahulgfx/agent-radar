@@ -13,11 +13,15 @@ export interface AgentEvent {
   status: Status;
   detail: string;
   ts: number;
+  /** Process id near the agent's window, so the widget can focus it. */
+  pid?: number;
 }
 
-/** Stored state: the last event plus the hub's own receive time (used for expiry, so client clocks don't matter). */
+/** Stored state: the last event plus hub-side times (hub clock, so client clocks don't matter). */
 export interface AgentState extends AgentEvent {
   updatedAt: number;
+  /** When the current status started; drives the widget's elapsed timer. */
+  since: number;
 }
 
 export type ServerMessage =
@@ -47,8 +51,10 @@ export function parseEvent(raw: unknown, now: number): AgentEvent | string {
     if (r[k] !== undefined && typeof r[k] !== "string") return `${k} must be a string`;
   }
   if (r.ts !== undefined && (typeof r.ts !== "number" || !Number.isFinite(r.ts))) return "ts must be a number";
+  if (r.pid !== undefined && !(Number.isInteger(r.pid) && (r.pid as number) > 0)) return "pid must be a positive integer";
   const s = (v: unknown) => ((v as string | undefined) ?? "").slice(0, MAX_FIELD);
   return {
+    ...(r.pid !== undefined ? { pid: r.pid as number } : {}),
     agent: r.agent.trim().slice(0, 200),
     source: s(r.source),
     title: s(r.title),
@@ -129,11 +135,14 @@ export class Hub {
   ingest(event: AgentEvent): AgentState {
     // Tool-level events don't know the task title; keep the one the agent last reported.
     const prev = this.agents.get(event.agent);
+    const now = this.opts.now();
     const state: AgentState = {
       ...event,
       title: event.title || prev?.title || "",
       source: event.source || prev?.source || "",
-      updatedAt: this.opts.now(),
+      pid: event.pid ?? prev?.pid,
+      updatedAt: now,
+      since: prev?.status === event.status ? prev.since : now,
     };
     this.agents.set(state.agent, state);
     this.save();
@@ -211,7 +220,7 @@ export class Hub {
     for (const a of (data as { agents?: AgentState[] })?.agents ?? []) {
       const ev = parseEvent(a, this.opts.now());
       if (typeof ev === "string" || typeof a.updatedAt !== "number" || a.updatedAt < cutoff) continue;
-      this.agents.set(ev.agent, { ...ev, updatedAt: a.updatedAt });
+      this.agents.set(ev.agent, { ...ev, updatedAt: a.updatedAt, since: typeof a.since === "number" ? a.since : a.updatedAt });
     }
   }
 

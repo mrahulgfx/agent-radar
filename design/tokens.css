@@ -1,0 +1,105 @@
+/*
+ * Agent Radar design tokens: the single source for the widget, the extension popup and any other UI.
+ * tweakcn-style semantic names (background / foreground / muted / accent / ring ...), oklch colors.
+ * Color budget 60/30/10: neutral glass base (60) · slate secondary for text and quiet surfaces (30) · one indigo accent (10).
+ * Status colors are semantic, not decorative: used only on the status dot and the matching count.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* 60 - neutral glass base */
+  --glass-bg: oklch(0.985 0.002 270 / 0.62);
+  --glass-bg-solid: oklch(0.97 0.003 270 / 0.94); /* when nothing real is behind the panel (extension popup) */
+  --glass-border: oklch(1 0 0 / 0.55);
+  --glass-highlight: oklch(1 0 0 / 0.7); /* inner top edge */
+  --glass-blur: 24px;
+  --glass-saturate: 180%;
+  --shadow-panel: 0 1px 2px oklch(0.2 0.02 270 / 0.08), 0 12px 32px -8px oklch(0.2 0.02 270 / 0.22);
+
+  /* 30 - slate secondary: text hierarchy and quiet surfaces */
+  --foreground: oklch(0.21 0.012 270);
+  --muted-foreground: oklch(0.47 0.012 270);
+  --subtle-foreground: oklch(0.6 0.01 270);
+  --secondary: oklch(0.21 0.012 270 / 0.055); /* hover / expanded surface */
+  --secondary-strong: oklch(0.21 0.012 270 / 0.09); /* pressed */
+  --skeleton: oklch(0.21 0.012 270 / 0.07);
+  --skeleton-shine: oklch(1 0 0 / 0.5);
+
+  /* 10 - accent */
+  --accent: oklch(0.56 0.2 275);
+  --accent-foreground: oklch(0.99 0 0);
+  --accent-soft: oklch(0.56 0.2 275 / 0.12);
+  --ring: oklch(0.56 0.2 275 / 0.55);
+
+  /* status (sparingly) */
+  --status-working: oklch(0.68 0.17 150);
+  --status-waiting: oklch(0.8 0.16 85);
+  --status-done: oklch(0.7 0.01 270);
+  --status-error: oklch(0.62 0.21 25);
+
+  /* type */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "SF Pro Text", Inter, sans-serif;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --leading-tight: 1.25;
+  --leading-normal: 1.45;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --tracking-label: 0.02em;
+
+  /* space: 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* shape */
+  --radius-panel: 8px; /* matches Windows 11 window corners */
+  --radius-item: 6px;
+  --radius-pill: 999px;
+  --dot-size: 8px;
+
+  /* motion: 150-250ms, eased */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --pulse-period: 1.8s;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: oklch(0.2 0.008 270 / 0.55);
+    --glass-bg-solid: oklch(0.21 0.008 270 / 0.96);
+    --glass-border: oklch(1 0 0 / 0.1);
+    --glass-highlight: oklch(1 0 0 / 0.08);
+    --shadow-panel: 0 1px 2px oklch(0 0 0 / 0.3), 0 16px 40px -8px oklch(0 0 0 / 0.55);
+
+    --foreground: oklch(0.96 0.004 270);
+    --muted-foreground: oklch(0.74 0.008 270);
+    --subtle-foreground: oklch(0.6 0.008 270);
+    --secondary: oklch(1 0 0 / 0.06);
+    --secondary-strong: oklch(1 0 0 / 0.1);
+    --skeleton: oklch(1 0 0 / 0.07);
+    --skeleton-shine: oklch(1 0 0 / 0.08);
+
+    --accent: oklch(0.7 0.16 275);
+    --accent-soft: oklch(0.7 0.16 275 / 0.16);
+    --ring: oklch(0.7 0.16 275 / 0.6);
+
+    --status-done: oklch(0.58 0.01 270);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

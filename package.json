@@ -5,10 +5,12 @@
   "license": "MIT",
   "workspaces": [
     "hub",
-    "hooks/claude-code"
+    "hooks/claude-code",
+    "widget"
   ],
   "scripts": {
     "hub": "npm run start -w hub",
+    "widget": "npm run start -w widget",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   }

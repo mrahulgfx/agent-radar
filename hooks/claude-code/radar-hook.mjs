@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Claude Code hook: turns a hook event (JSON on stdin) into an Agent Radar status and POSTs it to the hub.
 // Must never slow down or break Claude Code: prints nothing, always exits 0, gives up after 1s.
-import { basename } from "node:path";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const HUB = process.env.AGENT_RADAR_URL ?? "http://127.0.0.1:7777";
@@ -18,13 +21,42 @@ function describeTool(name, input = {}) {
   return oneLine(typeof arg === "string" && arg ? `${name}: ${arg}` : name);
 }
 
+/**
+ * pid of the Claude Code process, so the widget can walk up from it to the terminal/editor window.
+ * Our own parent is a throwaway shell that exits right after the hook, so we need its parent.
+ * Windows needs one PowerShell call (~0.5s) for that: done once per session on the first prompt, then cached.
+ */
+export function claudePid(sessionId, { lookup = false } = {}) {
+  if (process.platform !== "win32") return undefined; // shortcut: macOS/Linux focus comes with the macOS watcher work
+  const file = join(tmpdir(), "agent-radar", `${String(sessionId).replace(/[^\w-]/g, "")}.pid`);
+  try {
+    return Number(readFileSync(file, "utf8")) || undefined;
+  } catch {}
+  if (!lookup) return undefined;
+  try {
+    const out = execFileSync(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-Command", `(Get-CimInstance Win32_Process -Filter "ProcessId=${process.ppid}").ParentProcessId`],
+      { encoding: "utf8", timeout: 3000, windowsHide: true },
+    );
+    const pid = parseInt(out, 10);
+    if (pid > 0) {
+      mkdirSync(join(tmpdir(), "agent-radar"), { recursive: true });
+      writeFileSync(file, String(pid));
+      return pid;
+    }
+  } catch {}
+  return undefined;
+}
+
 /** Maps a Claude Code hook payload to a hub event, or null when the event should not change the card. */
-export function mapEvent(h) {
+export function mapEvent(h, pid) {
   if (!h || typeof h !== "object" || !h.session_id) return null;
   const base = {
     agent: `claude-code:${h.session_id}`,
     source: "claude-code",
     ts: Date.now(),
+    ...(pid ? { pid } : {}),
   };
   const project = h.cwd ? basename(h.cwd) : "";
   switch (h.hook_event_name) {
@@ -52,7 +84,8 @@ async function readStdin() {
 
 async function main() {
   try {
-    const event = mapEvent(JSON.parse(await readStdin()));
+    const h = JSON.parse(await readStdin());
+    const event = mapEvent(h, h?.session_id && claudePid(h.session_id, { lookup: h.hook_event_name === "UserPromptSubmit" }));
     if (!event) return;
     await fetch(`${HUB}/event`, {
       method: "POST",

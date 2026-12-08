@@ -10,7 +10,7 @@ An open-source desktop widget that shows, live, what each of your AI agents is d
 |---|---|---|
 | Hub (local server) | `hub/` | ✅ done |
 | Claude Code hooks | `hooks/claude-code/` | ✅ done |
-| Widget (Tauri) | `widget/` | planned |
+| Widget (Electron) | `widget/` | ✅ done (Windows) |
 | Codex CLI hook | `hooks/codex/` | planned |
 | Chrome extension | `extension/` | planned |
 | Desktop watchers (Windows) | `desktop-watchers/` | planned |
@@ -32,6 +32,38 @@ The hub listens on `http://127.0.0.1:7777` (localhost only).
 |---|---|
 | `AGENT_RADAR_PORT` | `7777` |
 | `AGENT_RADAR_STATE` | `~/.agent-radar/state.json` |
+
+## Widget
+
+![Agent Radar widget on the desktop](docs/widget-desktop.png)
+
+```sh
+npm install
+npm run widget
+```
+
+- **Always on top, translucent and draggable.** On Windows 11 the panel uses the system acrylic material, so the wallpaper blurs through. Drag it from any empty spot.
+- **Starts the hub for you.** If nothing is listening on port 7777, the widget runs `node hub/src/index.ts` and stops it again when you quit.
+- **One card per agent.** It shows the app, the status and the task title. Green means working, yellow means it needs you, grey means done, red means error. Agents that need you sort to the top. The timer shows how long the agent has been in its current status.
+- **Click a card** to bring that agent's window to the front (Windows). Claude Code cards find their own terminal or editor window. Desktop-app and browser cards fall back to the app's process name.
+- **Chevron** (shown on hover): opens the latest detail, such as the current tool or the permission request.
+- **Tray icon:** click to show or hide. The menu has **Start on login** (on by default) and **Quit**.
+- **Window position** is remembered between launches.
+
+| Connecting | Empty | Expanded | Hub offline |
+|---|---|---|---|
+| ![](docs/state-connecting-dark.png) | ![](docs/state-empty-dark.png) | ![](docs/state-expanded-dark.png) | ![](docs/state-offline-light.png) |
+
+### Design
+
+All colors, type, spacing, radii and motion values live in one file, [`design/tokens.css`](design/tokens.css). The widget and the extension popup both use it.
+
+- **Color split:** 60/30/10, meaning a neutral glass base, slate for text, and one indigo accent. The status colors only mark status.
+- **Grouping:** cards are grouped by spacing, not borders. Hover and the expanded card are the only surfaces inside the panel.
+- **Motion:** transitions run 150–250 ms with easing. Cards fade and slide in and out, and slide when they reorder. Working dots pulse. Everything respects `prefers-reduced-motion`.
+- **Iterating on the look:** to work on it in any browser without a hub, serve the repo (for example `python -m http.server 8765`) and open `http://127.0.0.1:8765/widget/src/index.html?demo`. Use `?demo=empty` for the empty state.
+
+> The spec allowed Tauri with an Electron fallback. The widget uses Electron.
 
 ## Claude Code hooks
 
@@ -67,6 +99,9 @@ Send `Content-Type: application/json`:
 - `status` (required): `working` | `waiting` | `done` | `error`.
 - `source`, `title`, `detail` (optional): strings, each capped at 2000 characters. If `title` or `source` is missing, the agent's previous value is kept.
 - `ts` (optional): epoch milliseconds. Defaults to now.
+- `pid` (optional): a process id at or below the agent's window. The widget walks up the process tree from it to focus that window.
+
+Each stored agent also gets `updatedAt` (when the hub last heard from it) and `since` (when its current status started).
 
 An agent that sends no event for 10 minutes is dropped.
 

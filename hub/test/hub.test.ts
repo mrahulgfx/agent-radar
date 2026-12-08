@@ -66,6 +66,19 @@ describe("HTTP", () => {
     expect(hub!.agents.get(ev.agent)).toMatchObject({ title: "Fix bug", source: "claude-code", detail: "Bash: npm test" });
   });
 
+  it("tracks when the status started and keeps the pid", async () => {
+    let now = 1000;
+    const base = await start({ now: () => now });
+    await post(base, { ...ev, pid: 42 });
+    now = 2000;
+    await post(base, { ...ev, detail: "still working" });
+    expect(hub!.agents.get(ev.agent)).toMatchObject({ since: 1000, pid: 42 });
+    now = 3000;
+    await post(base, { ...ev, status: "done" });
+    expect(hub!.agents.get(ev.agent)!.since).toBe(3000);
+    expect((await post(base, { ...ev, pid: -1 })).status).toBe(400);
+  });
+
   it("rejects bad input", async () => {
     const base = await start();
     expect((await post(base, "{nope")).status).toBe(400);
