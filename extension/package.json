@@ -1,0 +1,10 @@
+{
+  "name": "agent-radar-extension",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Chrome MV3 extension: reports claude.ai and chatgpt.com tab status to the Agent Radar hub.",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "license": "MIT"
+}

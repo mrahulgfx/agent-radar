@@ -49,7 +49,12 @@ body.no-native-glass .panel { box-shadow: var(--glass-depth), var(--shadow-panel
   height: 36px;
   padding: 0 var(--space-1) 0 var(--space-3);
 }
-.mark { width: 14px; height: 14px; color: var(--accent); flex: none; }
+.mark { width: 16px; height: 16px; color: var(--accent); flex: none; display: block; }
+.mark-blip { fill: var(--status-working); }
+[data-icon] { display: contents; }
+.icon { width: 14px; height: 14px; display: block; flex: none; }
+.src-icon .icon { width: 12px; height: 12px; opacity: .8; }
+.meta { align-items: center; }
 .brand { font-size: var(--text-sm); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-label); }
 .summary {
   margin-left: auto;

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Agent Radar</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <header class="bar">
+        <span data-icon="mark" data-icon-class="mark"></span>
+        <span class="brand">Agent Radar</span>
+        <span class="hub" id="hub" data-state="checking"><span class="hub-dot"></span><span id="hub-text">Checking hub…</span></span>
+      </header>
+      <ul class="list" id="list" aria-label="Tracked chat tabs"></ul>
+      <section class="empty" id="empty" hidden>
+        <p class="empty-title">No chats yet</p>
+        <p class="empty-body">Send a message on claude.ai or chatgpt.com and the tab shows up here and in the widget.</p>
+      </section>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

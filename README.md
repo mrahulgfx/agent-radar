@@ -12,7 +12,8 @@ An open-source desktop widget that shows, live, what each of your AI agents is d
 | Claude Code hooks | `hooks/claude-code/` | ✅ done |
 | Widget (Electron) | `widget/` | ✅ done (Windows) |
 | Codex CLI hooks | `hooks/codex/` | ✅ done |
-| Chrome extension | `extension/` | planned |
+| Chrome extension | `extension/` | ✅ done |
+| Generic CLI (any agent) | `hooks/generic/` | ✅ done |
 | Desktop watchers (Windows) | `desktop-watchers/` | planned |
 
 ## Requirements
@@ -113,6 +114,34 @@ notify = ["node", "D:/path/to/AgentRadar/hooks/codex/radar-codex.mjs"]
 
 The same script handles both: hook payloads arrive on stdin, notify payloads as the last argument.
 
+## Browser chats (Chrome extension)
+
+The extension tracks claude.ai and chatgpt.com tabs with one rule: if the "stop" button is visible, the assistant is working. When the button goes away, the answer is done.
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and pick the `extension/` folder.
+3. Keep the hub running. Each chat tab gets a card (globe icon), titled with the chat's name.
+
+Click the toolbar icon to see whether the hub is reachable and which tabs are tracked. Click a tab there to switch to it. The extension only talks to `127.0.0.1`. It reads the page title and whether the stop button exists, never the messages.
+
+## Any other agent (`agent-radar` CLI)
+
+For tools with no hooks (Aider, Gemini CLI, your own scripts, long builds), use the CLI in `hooks/generic/`.
+
+Wrap a command. Its card shows working while the command runs, then done on exit 0 or error on any other exit code:
+
+```sh
+node hooks/generic/agent-radar.mjs run --name aider -- aider --yes
+```
+
+Or report status yourself from any script:
+
+```sh
+node hooks/generic/agent-radar.mjs status --agent my-bot --status waiting --title "Needs approval"
+```
+
+After `npm link -w hooks/generic`, the command is available as plain `agent-radar`. Agents the widget doesn't know get a generic bot icon, labelled with their `source`. You can also skip the CLI and `POST /event` yourself (see below).
+
 ## Hub API
 
 ### `POST /event`
@@ -156,6 +185,7 @@ On connect you get `{ "type": "snapshot", "agents": [...] }`. After that you get
 ```sh
 npm test         # Vitest
 npm run typecheck
+npm run design   # after editing design/logo.svg, tokens.css or icons.js: renders icons, syncs copies into extension/
 ```
 
 ## License

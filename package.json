@@ -7,11 +7,14 @@
     "hub",
     "hooks/claude-code",
     "hooks/codex",
-    "widget"
+    "hooks/generic",
+    "widget",
+    "extension"
   ],
   "scripts": {
     "hub": "npm run start -w hub",
     "widget": "npm run start -w widget",
+    "design": "electron design/render-icons.cjs",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   }

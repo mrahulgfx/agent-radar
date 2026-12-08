@@ -1,0 +1,53 @@
+/* Popup: same tokens as the widget. Chrome popups can't be transparent, so the glass sits on a soft tinted backdrop. */
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  width: 320px;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  background:
+    radial-gradient(120% 80% at 0% 0%, oklch(0.75 0.12 275 / 0.35), transparent 60%),
+    radial-gradient(100% 80% at 100% 100%, oklch(0.8 0.1 200 / 0.3), transparent 60%),
+    Canvas;
+}
+.panel {
+  margin: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-panel);
+  background: var(--glass-sheen), var(--glass-bg);
+  box-shadow: var(--glass-depth);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+.bar { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.mark { width: 16px; height: 16px; color: var(--accent); display: block; }
+.mark-blip { fill: var(--status-working); }
+[data-icon] { display: contents; }
+.icon { width: 14px; height: 14px; display: block; flex: none; }
+.brand { font-size: var(--text-sm); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-label); }
+.hub { margin-left: auto; display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-xs); color: var(--muted-foreground); }
+.hub-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-done); }
+.hub[data-state="up"] .hub-dot { background: var(--status-working); }
+.hub[data-state="down"] .hub-dot { background: var(--status-error); }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.row {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2);
+  width: 100%; padding: var(--space-2); border: 0; border-radius: calc(var(--radius-panel) - 2px);
+  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.row:hover, .row:focus-visible { background: var(--glass-lens); box-shadow: var(--glass-lens-edge); outline: none; }
+.row .icon { color: var(--muted-foreground); }
+.text { min-width: 0; }
+.title { display: block; font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { display: block; font-size: var(--text-xs); color: var(--muted-foreground); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--status-done); }
+.row[data-status="working"] .dot { background: var(--status-working); animation: pulse 1.6s var(--ease-in-out) infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+
+.empty { padding: var(--space-4) var(--space-2); text-align: center; }
+.empty-title { margin: 0 0 var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.empty-body { margin: 0; font-size: var(--text-xs); color: var(--muted-foreground); line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) { .row[data-status="working"] .dot { animation: none; } }

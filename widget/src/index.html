@@ -10,16 +10,10 @@
   <body data-conn="connecting">
     <main class="panel" aria-label="Agent Radar">
       <header class="bar">
-        <svg class="mark" viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35" />
-          <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" />
-          <circle cx="8" cy="8" r="1.25" fill="currentColor" />
-        </svg>
+        <span data-icon="mark" data-icon-class="mark"></span>
         <span class="brand">Agent Radar</span>
         <span class="summary" id="summary" aria-live="polite"></span>
-        <button class="icon-btn" id="hide" title="Hide to tray" aria-label="Hide to tray">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
-        </button>
+        <button class="icon-btn" id="hide" title="Hide to tray" aria-label="Hide to tray"><span data-icon="minus"></span></button>
       </header>
 
       <ul class="skeleton" id="skeleton" aria-hidden="true">
@@ -51,14 +45,13 @@
         <button class="card-main" type="button">
           <span class="dot" aria-hidden="true"></span>
           <span class="text">
-            <span class="meta"><span class="source"></span><span class="status-label"></span></span>
+            <span class="meta"><span class="src-icon"></span><span class="source"></span><span class="status-label"></span></span>
             <span class="title"></span>
           </span>
           <span class="time"></span>
         </button>
         <button class="expand" type="button" aria-expanded="false" aria-label="Show details">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
+<span data-icon="chevron"></span></button>
         <div class="details"><div class="details-inner">
           <p class="detail"></p>
           <p class="facts"></p>

@@ -1,0 +1,12 @@
+{
+  "name": "agent-radar-cli",
+  "private": true,
+  "version": "0.1.0",
+  "description": "agent-radar CLI: report any agent or command to the Agent Radar hub.",
+  "type": "module",
+  "bin": { "agent-radar": "./agent-radar.mjs" },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "license": "MIT"
+}

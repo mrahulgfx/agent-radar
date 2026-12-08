@@ -1,4 +1,5 @@
 import { applyMessage, countByStatus, formatElapsed, sortAgents, sourceLabel, STATUS_LABELS } from "./lib.js";
+import { hydrateIcons, icon, sourceIcon } from "../../design/icons.js";
 
 // Bridge from preload.cjs; absent when the page is opened in a plain browser for design work.
 const radar = window.radar ?? { focus: async () => false, hide() {}, resize() {} };
@@ -7,6 +8,8 @@ const hubUrl = `ws://127.0.0.1:${Number(new URLSearchParams(location.search).get
 const $ = (id) => document.getElementById(id);
 const list = $("list");
 const tpl = $("card-tpl");
+hydrateIcons(document);
+hydrateIcons(tpl.content);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
@@ -102,6 +105,9 @@ function fill(el, a) {
   const title = a.title || (a.status === "working" ? "Starting…" : "Untitled session");
   el.dataset.status = a.status;
   el.querySelector(".source").textContent = source;
+  const glyph = sourceIcon(a.source);
+  const srcIcon = el.querySelector(".src-icon");
+  if (srcIcon.dataset.glyph !== glyph) srcIcon.innerHTML = icon((srcIcon.dataset.glyph = glyph));
   if (!el.classList.contains("opening") && !el.classList.contains("focus-failed")) {
     el.querySelector(".status-label").textContent = STATUS_LABELS[a.status] ?? a.status;
   }
@@ -177,6 +183,7 @@ if (demo !== null) {
     ["codex", "Migrate billing to Stripe API v2", "waiting", "Codex wants to run: npm run db:migrate", 95e3],
     ["chatgpt-desktop", "Draft the launch announcement email", "working", "Generating response", 42e3],
     ["claude-code", "Refactor auth middleware into a plugin", "working", "Bash: npm test -- auth", 754e3],
+    ["aider", "Nightly dependency upgrade", "working", "agent-radar run --name aider -- aider --yes", 380e3],
     ["claude-code", "Fix flaky checkout e2e test", "error", "API rate limit reached (429). Retry in a few minutes.", 31e3],
     ["claude-web", "Summarize Q3 user research interviews", "done", "", 3_900e3],
   ];
