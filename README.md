@@ -42,7 +42,7 @@ npm install
 npm run widget
 ```
 
-- **Always on top, translucent and draggable.** On Windows 11 the panel uses the system acrylic material, so the wallpaper blurs through. Drag it from any empty spot.
+- **Liquid-glass panel, always on top and draggable.** On Windows 11, Windows blurs whatever is behind the window with no tint of its own. The CSS then adds the glass layers: a clear tint, a light sheen, a specular rim that's bright where light lands, inner depth, and lens-like rows that swell on a spring when hovered. Drag it from any empty spot.
 - **Starts the hub for you.** If nothing is listening on port 7777, the widget runs `node hub/src/index.ts` and stops it again when you quit.
 - **One card per agent.** It shows the app, the status and the task title. Green means working, yellow means it needs you, grey means done, red means error. Agents that need you sort to the top. The timer shows how long the agent has been in its current status.
 - **Click a card** to bring that agent's window to the front (Windows). Claude Code cards find their own terminal or editor window. Desktop-app and browser cards fall back to the app's process name.
@@ -58,6 +58,7 @@ npm run widget
 
 All colors, type, spacing, radii and motion values live in one file, [`design/tokens.css`](design/tokens.css). The widget and the extension popup both use it.
 
+- **Glass:** the glass is built from layered tokens (`--glass-bg`, `--glass-sheen`, `--glass-rim`, `--glass-depth`, `--glass-lens`). Web liquid-glass libraries bend the page behind them with WebGL. A desktop widget can't read the pixels behind its window, so it relies on the Windows blur plus these layers.
 - **Color split:** 60/30/10, meaning a neutral glass base, slate for text, and one indigo accent. The status colors only mark status.
 - **Grouping:** cards are grouped by spacing, not borders. Hover and the expanded card are the only surfaces inside the panel.
 - **Motion:** transitions run 150–250 ms with easing. Cards fade and slide in and out, and slide when they reorder. Working dots pulse. Everything respects `prefers-reduced-motion`.

@@ -22,8 +22,8 @@ const FOCUS_NAMES = {
   "chatgpt-web": "chrome,msedge,brave,firefox",
 };
 
-// Windows 11 22H2+ draws real acrylic behind the window; older systems get a CSS-only glass look.
-const nativeGlass = process.platform === "win32" && Number(os.release().split(".")[2]) >= 22621;
+// Windows 11 gets real blur-behind with rounded corners (glass.ps1); other systems get a CSS-only glass look.
+const nativeGlass = process.platform === "win32" && Number(os.release().split(".")[2]) >= 22000;
 
 let win, tray, hubProcess;
 
@@ -80,7 +80,7 @@ function createWindow() {
     skipTaskbar: true,
     alwaysOnTop: true,
     show: false,
-    ...(nativeGlass ? { backgroundMaterial: "acrylic", backgroundColor: "#00000000" } : { transparent: true }),
+    transparent: true,
     title: "Agent Radar",
     icon: path.join(__dirname, "assets", "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), sandbox: true, contextIsolation: true },
@@ -89,7 +89,7 @@ function createWindow() {
   if (!nativeGlass) win.webContents.on("dom-ready", () => win.webContents.executeJavaScript("document.body.classList.add('no-native-glass')"));
   win.once("ready-to-show", () => {
     win.showInactive();
-    if (nativeGlass) removeAccentBorder();
+    if (nativeGlass) applyGlass();
   });
 
   let saveTimer;
@@ -108,12 +108,15 @@ function createWindow() {
   });
 }
 
-// Windows 11 paints frameless windows with the user's accent border, which fights the glass edge.
-// DWMWA_BORDER_COLOR (34) = DWMWA_COLOR_NONE. Electron has no API for it, so one PowerShell call at startup.
-function removeAccentBorder() {
+// Electron has no API for tint-free blur-behind or corner/border preferences, so one PowerShell call at startup.
+function applyGlass() {
   const hwnd = win.getNativeWindowHandle().readBigUInt64LE(0).toString();
-  const script = `Add-Type -Namespace R -Name D -MemberDefinition '[DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref uint v, int s);'; $v=[uint32]4294967294; [R.D]::DwmSetWindowAttribute([IntPtr]${hwnd}, 34, [ref]$v, 4) | Out-Null`;
-  execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true }, () => {});
+  execFile(
+    "powershell.exe",
+    ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(__dirname, "glass.ps1"), "-Hwnd", hwnd],
+    { windowsHide: true },
+    (err) => err && console.error("[agent-radar] glass effect unavailable:", err.message),
+  );
 }
 
 function showWindow() {

@@ -7,19 +7,30 @@
 :root {
   color-scheme: light dark;
 
-  /* 60 - neutral glass base */
-  --glass-bg: oklch(0.985 0.002 270 / 0.62);
+  /* 60 - neutral glass base, built as Liquid Glass layers:
+     tint (clear, lets the blurred world through) + sheen (light pooling at the top) +
+     rim (specular edge, bright where light hits, fading round the sides) + depth (inner glow and bevel). */
+  --glass-bg: oklch(1 0 0 / 0.44); /* light glass needs a touch more milk than dark to keep muted text legible */
   --glass-bg-solid: oklch(0.97 0.003 270 / 0.94); /* when nothing real is behind the panel (extension popup) */
-  --glass-border: oklch(1 0 0 / 0.55);
-  --glass-highlight: oklch(1 0 0 / 0.7); /* inner top edge */
-  --glass-blur: 24px;
-  --glass-saturate: 180%;
+  --glass-sheen: radial-gradient(130% 70% at 18% -8%, oklch(1 0 0 / 0.42) 0%, oklch(1 0 0 / 0) 62%);
+  --glass-rim: linear-gradient(145deg,
+    oklch(1 0 0 / 0.95) 0%, oklch(1 0 0 / 0.4) 16%, oklch(1 0 0 / 0.08) 42%,
+    oklch(1 0 0 / 0.08) 62%, oklch(1 0 0 / 0.5) 100%);
+  --glass-depth: inset 0 1px 1px oklch(1 0 0 / 0.65), inset 0 -1px 1px oklch(0 0 0 / 0.06), inset 0 0 28px oklch(1 0 0 / 0.16);
+  --glass-border: oklch(1 0 0 / 0.55); /* plain fallback edge */
+  --glass-highlight: oklch(1 0 0 / 0.7);
+  --glass-blur: 28px;
+  --glass-saturate: 200%;
   --shadow-panel: 0 1px 2px oklch(0.2 0.02 270 / 0.08), 0 12px 32px -8px oklch(0.2 0.02 270 / 0.22);
+  /* a smaller lens of the same glass, for the hovered / expanded row */
+  --glass-lens: oklch(1 0 0 / 0.32);
+  --glass-lens-edge: inset 0 1px 0 oklch(1 0 0 / 0.75), inset 0 -1px 0 oklch(0 0 0 / 0.04), 0 1px 3px oklch(0.2 0.02 270 / 0.08);
+  --bead-highlight: radial-gradient(circle at 35% 30%, oklch(1 0 0 / 0.75) 0%, oklch(1 0 0 / 0) 58%); /* status dot as a glass bead */
 
   /* 30 - slate secondary: text hierarchy and quiet surfaces */
   --foreground: oklch(0.21 0.012 270);
-  --muted-foreground: oklch(0.47 0.012 270);
-  --subtle-foreground: oklch(0.6 0.01 270);
+  --muted-foreground: oklch(0.4 0.014 270);
+  --subtle-foreground: oklch(0.5 0.012 270);
   --secondary: oklch(0.21 0.012 270 / 0.055); /* hover / expanded surface */
   --secondary-strong: oklch(0.21 0.012 270 / 0.09); /* pressed */
   --skeleton: oklch(0.21 0.012 270 / 0.07);
@@ -69,15 +80,24 @@
   --duration-slow: 250ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* underdamped (~ζ 0.4): glass swells past, settles back */
   --pulse-period: 1.8s;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --glass-bg: oklch(0.2 0.008 270 / 0.55);
+    --glass-bg: oklch(0.16 0.01 270 / 0.28);
     --glass-bg-solid: oklch(0.21 0.008 270 / 0.96);
+    --glass-sheen: radial-gradient(130% 70% at 18% -8%, oklch(1 0 0 / 0.12) 0%, oklch(1 0 0 / 0) 62%);
+    --glass-rim: linear-gradient(145deg,
+      oklch(1 0 0 / 0.55) 0%, oklch(1 0 0 / 0.2) 16%, oklch(1 0 0 / 0.04) 42%,
+      oklch(1 0 0 / 0.04) 62%, oklch(1 0 0 / 0.24) 100%);
+    --glass-depth: inset 0 1px 1px oklch(1 0 0 / 0.22), inset 0 -1px 1px oklch(0 0 0 / 0.3), inset 0 0 28px oklch(1 0 0 / 0.05);
     --glass-border: oklch(1 0 0 / 0.1);
     --glass-highlight: oklch(1 0 0 / 0.08);
+    --glass-lens: oklch(1 0 0 / 0.08);
+    --glass-lens-edge: inset 0 1px 0 oklch(1 0 0 / 0.16), inset 0 -1px 0 oklch(0 0 0 / 0.2), 0 1px 3px oklch(0 0 0 / 0.2);
+    --bead-highlight: radial-gradient(circle at 35% 30%, oklch(1 0 0 / 0.55) 0%, oklch(1 0 0 / 0) 58%);
     --shadow-panel: 0 1px 2px oklch(0 0 0 / 0.3), 0 16px 40px -8px oklch(0 0 0 / 0.55);
 
     --foreground: oklch(0.96 0.004 270);
