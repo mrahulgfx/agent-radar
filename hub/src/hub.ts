@@ -156,7 +156,7 @@ export class Hub {
 
   private async handle(req: IncomingMessage, res: import("node:http").ServerResponse) {
     const json = (code: number, body: unknown) => {
-      res.writeHead(code, { "content-type": "application/json" });
+      res.writeHead(code, { "content-type": "application/json; charset=utf-8" });
       res.end(JSON.stringify(body));
     };
     const path = (req.url ?? "/").split("?")[0];
