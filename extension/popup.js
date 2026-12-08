@@ -26,7 +26,7 @@ async function render() {
       b.dataset.status = t.status;
       b.innerHTML = `<span class="dot"></span><span class="text"><span class="title"></span><span class="meta"></span></span>${icon("globe")}`;
       b.querySelector(".title").textContent = t.title || "Untitled chat";
-      b.querySelector(".meta").textContent = `${LABELS[t.source] ?? t.source} · ${t.status === "working" ? "Working" : "Done"}`;
+      b.querySelector(".meta").textContent = `${LABELS[t.source] ?? t.source} · ${{ working: "Working", done: "Done" }[t.status] ?? "Watching"}`;
       b.addEventListener("click", async () => {
         const tab = await chrome.tabs.update(Number(tabId), { active: true });
         await chrome.windows.update(tab.windowId, { focused: true });

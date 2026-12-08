@@ -22,10 +22,19 @@ async function remember(tabId, entry) {
   await chrome.storage.session.set({ tabs });
 }
 
+const SOURCES = ["claude-web", "chatgpt-web"];
+
 chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (msg?.kind !== "radar-status" || !sender.tab?.id) return;
-  if (!["working", "done"].includes(msg.status) || !["claude-web", "chatgpt-web"].includes(msg.source)) return;
-  const tabId = sender.tab.id;
+  const tabId = sender.tab?.id;
+  if (!tabId || !SOURCES.includes(msg?.source)) return;
+  if (msg.kind === "radar-seen") {
+    // Popup-only: the hub hears about the tab once an answer actually starts.
+    chrome.storage.session.get("tabs").then(({ tabs = {} }) => {
+      if (!tabs[tabId]) remember(tabId, { source: msg.source, status: "idle", title: String(msg.title ?? "").slice(0, 300), ts: Date.now() });
+    });
+    return;
+  }
+  if (msg.kind !== "radar-status" || !["working", "done"].includes(msg.status)) return;
   const event = {
     agent: `${msg.source}:tab-${tabId}`, // one card per tab; switching chats in a tab updates its title
     source: msg.source,

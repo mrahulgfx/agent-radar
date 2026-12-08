@@ -26,5 +26,7 @@
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-label", "data-testid", "disabled"] });
 
   setInterval(check, 1000); // drives the done-delay and heartbeat even when the DOM is quiet
+  // Lets the popup list this tab as "Watching" before any answer starts, so you can see the script is loaded.
+  chrome.runtime.sendMessage({ kind: "radar-seen", source: site.source, title: RadarDetect.chatTitle(document.title, site) }).catch(() => {});
   check();
 })();

@@ -6,8 +6,10 @@ const { siteFor, isGenerating, chatTitle, createTracker } = RadarDetect;
 const claude = siteFor("claude.ai");
 const gpt = siteFor("www.chatgpt.com");
 
-const fakeRoot = (bySelector) => ({ querySelector: (sel) => bySelector[sel] ?? null });
-const button = ({ shown = true, disabled = false } = {}) => ({ disabled, getClientRects: () => (shown ? [{}] : []) });
+const fakeRoot = (bySelector, buttons = []) => ({ querySelector: (sel) => bySelector[sel] ?? null, querySelectorAll: () => buttons });
+const button = ({ shown = true, disabled = false, attrs = {} } = {}) => ({
+  disabled, getClientRects: () => (shown ? [{}] : []), getAttribute: (k) => attrs[k] ?? null,
+});
 
 describe("site rules", () => {
   it("matches only the supported hosts", () => {
@@ -22,6 +24,16 @@ describe("site rules", () => {
     expect(isGenerating(fakeRoot({ [sel]: button({ shown: false }) }), gpt)).toBe(false);
     expect(isGenerating(fakeRoot({ [sel]: button({ disabled: true }) }), gpt)).toBe(false);
     expect(isGenerating(fakeRoot({}), gpt)).toBe(false);
+  });
+
+  it("falls back to any visible stop-labelled button when a site renames it", () => {
+    const stop = (attrs, opts) => fakeRoot({}, [button({ attrs, ...opts })]);
+    expect(isGenerating(stop({ "aria-label": "Stop Claude" }), claude)).toBe(false);
+    expect(isGenerating(stop({ "aria-label": "Stop generating" }), claude)).toBe(true);
+    expect(isGenerating(stop({ "aria-label": "Stop" }), claude)).toBe(true);
+    expect(isGenerating(stop({ "data-testid": "composer-stop-button" }), gpt)).toBe(true);
+    expect(isGenerating(stop({ "aria-label": "Stop" }, { shown: false }), claude)).toBe(false);
+    expect(isGenerating(stop({ "aria-label": "Stop sharing" }), claude)).toBe(false);
   });
 
   it("cleans chat titles and drops generic ones", () => {

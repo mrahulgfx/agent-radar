@@ -23,9 +23,16 @@ var RadarDetect = (() => {
   }
 
   const isVisible = (el) => !!el && el.getClientRects().length > 0 && !el.disabled;
+  // Fallback when a site renames its button: any visible button labelled like "Stop", "Stop response", "Stop generating"...
+  const STOP_LABEL = /^stop( (response|responding|generating|streaming|answering))?$/i;
 
   function isGenerating(root, site) {
-    return site.stop.some((sel) => isVisible(root.querySelector(sel)));
+    if (site.stop.some((sel) => isVisible(root.querySelector(sel)))) return true;
+    for (const b of root.querySelectorAll("button[aria-label], button[data-testid]")) {
+      const label = (b.getAttribute("aria-label") || "").trim();
+      if ((STOP_LABEL.test(label) || /(^|-)stop(-|$)/i.test(b.getAttribute("data-testid") || "")) && isVisible(b)) return true;
+    }
+    return false;
   }
 
   function chatTitle(rawTitle, site) {
