@@ -43,6 +43,10 @@ npm install
 npm run widget
 ```
 
+**Windows app (.exe):** `npm run build:exe` writes `dist/Agent Radar-win32-x64/Agent Radar.exe`. Copy that folder anywhere, for example `%LOCALAPPDATA%\Programs\Agent Radar`, and run the exe. It starts its own hub and desktop watcher using its built-in Node, so it doesn't need Node on PATH. It also registers itself to start on login (you can untick this in the tray menu). Running it a second time just shows the existing widget.
+
+The Claude Code and Codex hooks still run with your system `node` from this repo, so keep the repo where the hooks were installed.
+
 - **Liquid-glass panel, always on top and draggable.** On Windows 11, Windows blurs whatever is behind the window with no tint of its own. The CSS then adds the glass layers: a clear tint, a light sheen, a specular rim that's bright where light lands, inner depth, and lens-like rows that swell on a spring when hovered. Drag it from any empty spot.
 - **Starts the hub for you.** If nothing is listening on port 7777, the widget runs `node hub/src/index.ts` and stops it again when you quit.
 - **One card per agent.** It shows the app, the status and the task title. Green means working, yellow means it needs you, grey means done, red means error. Agents that need you sort to the top. The timer shows how long the agent has been in its current status.

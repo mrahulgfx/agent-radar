@@ -1,6 +1,9 @@
-﻿{
+{
   "name": "agent-radar",
   "private": true,
+  "version": "0.1.0",
+  "productName": "Agent Radar",
+  "main": "widget/main.cjs",
   "description": "No-AI desktop widget that shows live what each AI agent is doing.",
   "license": "MIT",
   "workspaces": [
@@ -16,7 +19,11 @@
     "hub": "npm run start -w hub",
     "widget": "npm run start -w widget",
     "design": "electron design/render-icons.cjs",
+    "build:exe": "node scripts/build-exe.mjs",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1"
   }
 }

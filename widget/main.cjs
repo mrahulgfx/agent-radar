@@ -8,8 +8,9 @@ const path = require("node:path");
 const PORT = Number(process.env.AGENT_RADAR_PORT) || 7777;
 const WIDTH = 340;
 const MARGIN = 16;
-// shortcut: the widget runs the hub from this repo with the system `node`; a packaged build would bundle it.
 const HUB_ENTRY = path.join(__dirname, "..", "hub", "src", "index.ts");
+// Electron's own Node (24.x, runs .ts directly) starts the hub and watcher, so the exe needs no Node install.
+const nodeEnv = (extra) => ({ ...process.env, ELECTRON_RUN_AS_NODE: "1", ...extra });
 const SETTINGS_FILE = path.join(app.getPath("userData"), "widget.json");
 
 // Which process names to try when an agent has no pid we can walk up from.
@@ -52,21 +53,21 @@ async function ensureHub() {
     const r = await fetch(`http://127.0.0.1:${PORT}/health`, { signal: AbortSignal.timeout(800) });
     if (r.ok) return; // already running (started by hand or another widget)
   } catch {}
-  hubProcess = spawn("node", [HUB_ENTRY], {
+  hubProcess = spawn(process.execPath, [HUB_ENTRY], {
     stdio: "ignore",
     windowsHide: true,
-    env: { ...process.env, AGENT_RADAR_PORT: String(PORT) },
+    env: nodeEnv({ AGENT_RADAR_PORT: String(PORT) }),
   });
-  hubProcess.on("error", (err) => console.error("[agent-radar] could not start hub (is Node 22.18+ on PATH?):", err.message));
+  hubProcess.on("error", (err) => console.error("[agent-radar] could not start hub:", err.message));
 }
 
 // Watches the Claude / ChatGPT desktop apps (Windows UI Automation). Lives and dies with the widget.
 function startDesktopWatcher() {
   if (process.platform !== "win32") return;
-  watcherProcess = spawn("node", [path.join(__dirname, "..", "desktop-watchers", "watch.mjs")], {
+  watcherProcess = spawn(process.execPath, [path.join(__dirname, "..", "desktop-watchers", "watch.mjs")], {
     stdio: "ignore",
     windowsHide: true,
-    env: { ...process.env, AGENT_RADAR_URL: `http://127.0.0.1:${PORT}` },
+    env: nodeEnv({ AGENT_RADAR_URL: `http://127.0.0.1:${PORT}` }),
   });
   watcherProcess.on("error", (err) => console.error("[agent-radar] could not start desktop watcher:", err.message));
 }
@@ -102,6 +103,15 @@ function createWindow() {
     win.showInactive();
     if (nativeGlass) applyGlass();
   });
+  // Windows brings the accent-colored border back when the window is shown or activated, so re-apply then.
+  let lastGlass = 0;
+  const reglass = () => {
+    if (!nativeGlass || Date.now() - lastGlass < 2000) return;
+    lastGlass = Date.now();
+    applyGlass();
+  };
+  win.on("focus", reglass);
+  win.on("show", reglass);
 
   let saveTimer;
   win.on("moved", () => {
@@ -137,9 +147,8 @@ function showWindow() {
 }
 
 function setOpenAtLogin(openAtLogin) {
-  // In development the login item must launch electron.exe with this app's folder.
-  const devArgs = app.isPackaged ? {} : { path: process.execPath, args: [app.getAppPath()] };
-  app.setLoginItemSettings({ openAtLogin, ...devArgs });
+  // Only the installed exe registers itself; a dev run must never take over the login entry.
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin });
   writeSettings({ openAtLogin });
   buildTrayMenu();
 }
@@ -193,7 +202,8 @@ app.whenReady().then(async () => {
   startDesktopWatcher();
   createWindow();
   createTray();
-  if (readSettings().openAtLogin === undefined) setOpenAtLogin(true); // first run: on, as the widget is meant to be
+  // On by default; re-registered each launch so the entry follows the exe if it moves.
+  setOpenAtLogin(readSettings().openAtLogin !== false);
 });
 
 app.on("before-quit", () => {
