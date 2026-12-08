@@ -15,8 +15,9 @@ const SETTINGS_FILE = path.join(app.getPath("userData"), "widget.json");
 
 // Which process names to try when an agent has no pid we can walk up from.
 const FOCUS_NAMES = {
-  "claude-code": "WindowsTerminal,Code,Cursor",
-  codex: "WindowsTerminal,Code,Cursor",
+  // CLI agents also run inside the desktop apps (Claude's Code tab, the Codex app, which ships as ChatGPT.exe).
+  "claude-code": "WindowsTerminal,Code,Cursor,Claude",
+  codex: "WindowsTerminal,Code,Cursor,ChatGPT,Codex",
   "claude-desktop": "Claude",
   "chatgpt-desktop": "ChatGPT",
   "claude-web": "chrome,msedge,brave,firefox",

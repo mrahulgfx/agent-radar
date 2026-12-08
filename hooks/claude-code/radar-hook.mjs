@@ -24,20 +24,33 @@ function describeTool(name, input = {}) {
 
 /**
  * pid of the agent process (Claude Code / Codex), so the widget can walk up from it to the terminal/editor window.
- * Our own parent is a throwaway shell that exits right after the hook, so we need its parent.
- * Windows needs one PowerShell call (~0.5s) for that: done once per session on the first prompt, then cached.
+ * We run under one or more throwaway shells (cmd, bash...) that exit right after the hook, so walk up past them.
+ * Windows needs one PowerShell call (~0.5s) for that: done on the first prompt, cached, and redone if the
+ * cached process has gone (the agent restarted).
  */
-export function agentPid(sessionId, { lookup = false } = {}) {
+const SHELLS = "cmd,bash,sh,dash,zsh,powershell,pwsh,conhost,wsl,env";
+const isAlive = (pid) => {
+  try {
+    return process.kill(pid, 0);
+  } catch (e) {
+    return e.code === "EPERM";
+  }
+};
+
+export function agentPid(sessionId, { lookup = false, alive = isAlive } = {}) {
   if (process.platform !== "win32") return undefined; // shortcut: macOS/Linux focus comes with the macOS watcher work
   const file = join(tmpdir(), "agent-radar", `${String(sessionId).replace(/[^\w-]/g, "")}.pid`);
+  let cached;
   try {
-    return Number(readFileSync(file, "utf8")) || undefined;
+    cached = Number(readFileSync(file, "utf8")) || undefined;
   } catch {}
-  if (!lookup) return undefined;
+  if (cached && alive(cached)) return cached;
+  if (!lookup && !cached) return undefined; // nothing cached yet: wait for the first prompt to pay for the lookup
   try {
+    const script = `$s='${SHELLS}'.Split(','); $id=${process.ppid}; for($i=0;$i -lt 8;$i++){ $p=Get-CimInstance Win32_Process -Filter "ProcessId=$id"; if(-not $p){break}; if($s -notcontains [IO.Path]::GetFileNameWithoutExtension($p.Name).ToLower()){ $id; exit }; $id=$p.ParentProcessId }`;
     const out = execFileSync(
       "powershell.exe",
-      ["-NoProfile", "-NonInteractive", "-Command", `(Get-CimInstance Win32_Process -Filter "ProcessId=${process.ppid}").ParentProcessId`],
+      ["-NoProfile", "-NonInteractive", "-Command", script],
       { encoding: "utf8", timeout: 3000, windowsHide: true },
     );
     const pid = parseInt(out, 10);

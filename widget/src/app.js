@@ -153,7 +153,7 @@ async function focusAgent(el) {
     return;
   }
   el.classList.add("focus-failed");
-  label.textContent = "Window not found";
+  label.textContent = "Its window isn't open"; // a hint, not an error: the agent itself is fine
   setTimeout(() => {
     el.classList.remove("focus-failed");
     const cur = agents.get(el.dataset.id);

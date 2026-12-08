@@ -22,6 +22,8 @@ function Get-WindowHandle([int]$id) {
 $hwnd = [IntPtr]::Zero
 $id = $TargetPid
 for ($i = 0; $id -gt 0 -and $i -lt 12 -and $hwnd -eq [IntPtr]::Zero; $i++) {
+  # Reaching the shell or a service means the agent's own window is gone: don't focus File Explorer instead.
+  if ((Get-Process -Id $id -ErrorAction SilentlyContinue).ProcessName -in @("explorer", "services", "svchost", "wininit")) { break }
   $hwnd = Get-WindowHandle $id
   if ($hwnd -ne [IntPtr]::Zero) { break }
   $id = [int](Get-CimInstance Win32_Process -Filter "ProcessId=$id" -ErrorAction SilentlyContinue).ParentProcessId

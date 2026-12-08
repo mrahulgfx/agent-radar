@@ -204,7 +204,7 @@ body.no-native-glass .panel { box-shadow: var(--glass-depth), var(--shadow-panel
 
 /* optimistic focus feedback */
 .card.opening .status-label { color: var(--accent); }
-.card.focus-failed .status-label { color: var(--status-error); }
+.card.focus-failed .status-label { color: var(--foreground); font-style: italic; }
 
 /* ---------- skeleton (fades in after 150ms so a fast connect never flashes it) ---------- */
 .skeleton { opacity: 0; animation: appear var(--duration-base) var(--ease-out) 150ms forwards; }
