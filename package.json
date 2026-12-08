@@ -4,7 +4,8 @@
   "description": "No-AI desktop widget that shows live what each AI agent is doing.",
   "license": "MIT",
   "workspaces": [
-    "hub"
+    "hub",
+    "hooks/claude-code"
   ],
   "scripts": {
     "hub": "npm run start -w hub",

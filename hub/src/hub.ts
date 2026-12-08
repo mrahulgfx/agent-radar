@@ -127,7 +127,14 @@ export class Hub {
   }
 
   ingest(event: AgentEvent): AgentState {
-    const state: AgentState = { ...event, updatedAt: this.opts.now() };
+    // Tool-level events don't know the task title; keep the one the agent last reported.
+    const prev = this.agents.get(event.agent);
+    const state: AgentState = {
+      ...event,
+      title: event.title || prev?.title || "",
+      source: event.source || prev?.source || "",
+      updatedAt: this.opts.now(),
+    };
     this.agents.set(state.agent, state);
     this.save();
     this.broadcast({ type: "update", agent: state });

@@ -59,6 +59,13 @@ describe("HTTP", () => {
     expect(agents.find((a: { agent: string }) => a.agent === ev.agent).status).toBe("waiting");
   });
 
+  it("keeps the previous title and source when an event omits them", async () => {
+    const base = await start();
+    await post(base, ev);
+    await post(base, { agent: ev.agent, status: "working", detail: "Bash: npm test" });
+    expect(hub!.agents.get(ev.agent)).toMatchObject({ title: "Fix bug", source: "claude-code", detail: "Bash: npm test" });
+  });
+
   it("rejects bad input", async () => {
     const base = await start();
     expect((await post(base, "{nope")).status).toBe(400);

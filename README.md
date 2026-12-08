@@ -9,7 +9,7 @@ An open-source desktop widget that shows, live, what each of your AI agents is d
 | Part | Folder | State |
 |---|---|---|
 | Hub (local server) | `hub/` | ✅ done |
-| Claude Code hooks | `hooks/claude-code/` | planned |
+| Claude Code hooks | `hooks/claude-code/` | ✅ done |
 | Widget (Tauri) | `widget/` | planned |
 | Codex CLI hook | `hooks/codex/` | planned |
 | Chrome extension | `extension/` | planned |
@@ -33,6 +33,25 @@ The hub listens on `http://127.0.0.1:7777` (localhost only).
 | `AGENT_RADAR_PORT` | `7777` |
 | `AGENT_RADAR_STATE` | `~/.agent-radar/state.json` |
 
+## Claude Code hooks
+
+```sh
+npm run install-hooks -w hooks/claude-code     # adds hooks to ~/.claude/settings.json
+npm run uninstall-hooks -w hooks/claude-code   # removes only Agent Radar's entries
+```
+
+The installer merges into your existing hooks and never changes entries it didn't add. It saves a backup to `settings.json.agent-radar.bak` first. If your settings file isn't valid JSON, it stops without changing anything. Running it again is safe, and it updates the hook path if you move the repo. Restart Claude Code afterwards.
+
+| Claude Code event | Card |
+|---|---|
+| `UserPromptSubmit` | 🟢 working. The title is the session title, or else the first line of your prompt. |
+| `PreToolUse` | 🟢 working. The detail shows the tool, e.g. `Bash: npm test` or `Edit: app.ts`. |
+| `Notification` (permission or input needed) | 🟡 waiting on you |
+| `Stop` | ⚪ done |
+| `StopFailure` (rate limit, API error) | 🔴 error |
+
+Each Claude Code session gets its own card (`claude-code:<session_id>`). The hook never prints anything, always exits 0, and gives up after 1 second, so it can't slow down or break Claude Code when the hub isn't running. To point it at another hub, set `AGENT_RADAR_URL`.
+
 ## Hub API
 
 ### `POST /event`
@@ -46,7 +65,7 @@ Send `Content-Type: application/json`:
 
 - `agent` (required): a unique id. One card is shown per id, holding the latest event.
 - `status` (required): `working` | `waiting` | `done` | `error`.
-- `source`, `title`, `detail` (optional): strings, each capped at 2000 characters.
+- `source`, `title`, `detail` (optional): strings, each capped at 2000 characters. If `title` or `source` is missing, the agent's previous value is kept.
 - `ts` (optional): epoch milliseconds. Defaults to now.
 
 An agent that sends no event for 10 minutes is dropped.

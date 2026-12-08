@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// Claude Code hook: turns a hook event (JSON on stdin) into an Agent Radar status and POSTs it to the hub.
+// Must never slow down or break Claude Code: prints nothing, always exits 0, gives up after 1s.
+import { basename } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const HUB = process.env.AGENT_RADAR_URL ?? "http://127.0.0.1:7777";
+const WAITING_NOTIFICATIONS = new Set(["permission_prompt", "elicitation_dialog", "elicitation_url_dialog", "agent_needs_input"]);
+
+const oneLine = (s, max = 120) => {
+  const line = String(s ?? "").trim().split(/\r?\n/)[0];
+  return line.length > max ? `${line.slice(0, max - 1)}…` : line;
+};
+
+function describeTool(name, input = {}) {
+  const file = input.file_path ?? input.notebook_path;
+  const arg = file ? basename(file) : (input.command ?? input.pattern ?? input.url ?? input.query ?? input.description);
+  return oneLine(typeof arg === "string" && arg ? `${name}: ${arg}` : name);
+}
+
+/** Maps a Claude Code hook payload to a hub event, or null when the event should not change the card. */
+export function mapEvent(h) {
+  if (!h || typeof h !== "object" || !h.session_id) return null;
+  const base = {
+    agent: `claude-code:${h.session_id}`,
+    source: "claude-code",
+    ts: Date.now(),
+  };
+  const project = h.cwd ? basename(h.cwd) : "";
+  switch (h.hook_event_name) {
+    case "UserPromptSubmit":
+      return { ...base, status: "working", title: oneLine(h.session_title || h.prompt) || project, detail: project };
+    case "PreToolUse":
+      return { ...base, status: "working", detail: describeTool(h.tool_name ?? "tool", h.tool_input) };
+    case "Notification":
+      if (!WAITING_NOTIFICATIONS.has(h.notification_type)) return null; // idle_prompt etc.: the card already says done
+      return { ...base, status: "waiting", detail: oneLine(h.message) };
+    case "Stop":
+      return { ...base, status: "done", detail: project };
+    case "StopFailure":
+      return { ...base, status: "error", detail: oneLine(h.error ?? h.message ?? h.error_type ?? "Turn failed") };
+    default:
+      return null;
+  }
+}
+
+async function readStdin() {
+  let s = "";
+  for await (const chunk of process.stdin) s += chunk;
+  return s.replace(/^﻿/, ""); // Windows shells may prepend a BOM
+}
+
+async function main() {
+  try {
+    const event = mapEvent(JSON.parse(await readStdin()));
+    if (!event) return;
+    await fetch(`${HUB}/event`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(event),
+      signal: AbortSignal.timeout(1000),
+    });
+  } catch {
+    // hub not running or bad input: stay silent
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().finally(() => process.exit(0));
