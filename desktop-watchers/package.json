@@ -1,0 +1,12 @@
+{
+  "name": "agent-radar-desktop-watchers",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Windows UI Automation watcher for the Claude and ChatGPT desktop apps.",
+  "type": "module",
+  "scripts": {
+    "start": "node watch.mjs",
+    "test": "vitest run"
+  },
+  "license": "MIT"
+}

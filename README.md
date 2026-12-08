@@ -14,7 +14,7 @@ An open-source desktop widget that shows, live, what each of your AI agents is d
 | Codex CLI hooks | `hooks/codex/` | ✅ done |
 | Chrome extension | `extension/` | ✅ done |
 | Generic CLI (any agent) | `hooks/generic/` | ✅ done |
-| Desktop watchers (Windows) | `desktop-watchers/` | planned |
+| Desktop watchers (Windows) | `desktop-watchers/` | ✅ Claude app · ChatGPT app not supported (see below) |
 
 ## Requirements
 
@@ -123,6 +123,16 @@ The extension tracks claude.ai and chatgpt.com tabs with one rule: if the "stop"
 3. Keep the hub running. Each chat tab gets a card (globe icon), titled with the chat's name.
 
 Click the toolbar icon to see whether the hub is reachable and which tabs are tracked. Click a tab there to switch to it. The extension only talks to `127.0.0.1`. It reads the page title and whether the stop button exists, never the messages.
+
+## Desktop apps (Windows)
+
+The widget starts `desktop-watchers/watch.mjs` for you. Every 1.5 s, a PowerShell poller reads the button names in the Claude desktop app through Windows UI Automation. It uses the same rule as the extension: a visible **Stop** button means Claude is answering, so the app gets a "Claude desktop" card (window icon). Clicking the card brings the app to the front.
+
+- **Claude Code sessions in the Claude app's Code tab are skipped.** The hooks already report them with their session titles, and counting them twice would duplicate the card.
+- **The ChatGPT desktop app shows no card.** Its window doesn't expose its content to UI Automation, even when restored. If you run Codex in it, the Codex hooks cover that work.
+- **Side effect:** reading Claude's buttons switches on the app's accessibility tree, as a screen reader would. That costs a little memory in the Claude app.
+
+To run the watcher without the widget: `npm start -w desktop-watchers`.
 
 ## Any other agent (`agent-radar` CLI)
 

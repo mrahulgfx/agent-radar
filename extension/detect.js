@@ -73,7 +73,9 @@ var RadarDetect = (() => {
     };
   }
 
-  return { SITES, siteFor, isGenerating, chatTitle, createTracker };
+  const isStopLabel = (label) => STOP_LABEL.test(String(label).trim());
+
+  return { SITES, siteFor, isGenerating, isStopLabel, chatTitle, createTracker };
 })();
 
 if (typeof module !== "undefined") module.exports = RadarDetect;

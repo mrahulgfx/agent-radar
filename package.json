@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "agent-radar",
   "private": true,
   "description": "No-AI desktop widget that shows live what each AI agent is doing.",
@@ -9,6 +9,7 @@
     "hooks/codex",
     "hooks/generic",
     "widget",
+    "desktop-watchers",
     "extension"
   ],
   "scripts": {

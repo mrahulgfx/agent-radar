@@ -25,7 +25,7 @@ const FOCUS_NAMES = {
 // Windows 11 gets real blur-behind with rounded corners (glass.ps1); other systems get a CSS-only glass look.
 const nativeGlass = process.platform === "win32" && Number(os.release().split(".")[2]) >= 22000;
 
-let win, tray, hubProcess;
+let win, tray, hubProcess, watcherProcess;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => showWindow());
@@ -58,6 +58,17 @@ async function ensureHub() {
     env: { ...process.env, AGENT_RADAR_PORT: String(PORT) },
   });
   hubProcess.on("error", (err) => console.error("[agent-radar] could not start hub (is Node 22.18+ on PATH?):", err.message));
+}
+
+// Watches the Claude / ChatGPT desktop apps (Windows UI Automation). Lives and dies with the widget.
+function startDesktopWatcher() {
+  if (process.platform !== "win32") return;
+  watcherProcess = spawn("node", [path.join(__dirname, "..", "desktop-watchers", "watch.mjs")], {
+    stdio: "ignore",
+    windowsHide: true,
+    env: { ...process.env, AGENT_RADAR_URL: `http://127.0.0.1:${PORT}` },
+  });
+  watcherProcess.on("error", (err) => console.error("[agent-radar] could not start desktop watcher:", err.message));
 }
 
 function initialBounds() {
@@ -179,6 +190,7 @@ ipcMain.handle("focus-agent", (_e, target = {}) => {
 
 app.whenReady().then(async () => {
   await ensureHub();
+  startDesktopWatcher();
   createWindow();
   createTray();
   if (readSettings().openAtLogin === undefined) setOpenAtLogin(true); // first run: on, as the widget is meant to be
@@ -187,5 +199,6 @@ app.whenReady().then(async () => {
 app.on("before-quit", () => {
   app.isQuitting = true;
   hubProcess?.kill();
+  watcherProcess?.kill();
 });
 app.on("window-all-closed", (e) => e.preventDefault()); // live in the tray
